@@ -96,13 +96,14 @@ function ProductDetails({ productId }) {
         <div className="flex-1 gap-2 sm:flex-row">
           <div className="flex flex-col-reverse sm:flex-row gap-x-2">
             {/* -----------------Small Images-----------------*/}
-            <div className="flex sm:flex-col overflow-x-auto gap-y-1 mt-2 sm:mt-0 sm:overflow-y-scroll justify-between sm:justify-normal sm:w-[18%] w-full">
+            <div className = "grid grid-cols-4 gap-2 mt-2 w-full sm:flex sm:flex-col sm:gap-0 sm:mt-0 sm:overflow-y-auto sm:w-[18%] sm:shrink-0">
               {selectedVariant?.images?.map((item, index) => (
                 <img
                   onClick={() => setImage(item.url)}
                   src={item.url}
                   key={item.public_id || index}
-                  className={`w-[24%] sm:w-full sm:mb-3 shrink-0 rounded-md cursor-pointer object-cover ${
+                  className={`w-full aspect-3/4 sm:aspect-auto sm:w-full sm:mb-3 shrink-0 rounded-md cursor-pointer object-cover
+                    ${
                     displayImage === item.url ? "border-2 border-black" : ""
                   }`}
                   alt={productData.name}
