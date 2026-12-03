@@ -33,8 +33,10 @@ function ProductDetails({ productId }) {
 
   const handleTouchMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const touch = e.touchs[0];
-
+    const touch = e.touches[0];
+   
+    if (!touch) return;
+    
     const x = ((touch.clientX - rect.left) / rect.width ) * 100;
     const y = ((touch.clientY - rect.top ) / rect.height ) * 100;
 
@@ -131,75 +133,77 @@ function ProductDetails({ productId }) {
 
             {/* ------------------Main Image----------------- */}
             {/* ------------------Main Image with Zoom----------------- */}
-            <div
-              className="
-                          w-full sm:w-[80%] mb-1 relative
-                          rounded-lg overflow-hidden
-                          cursor-crosshair
-                        "
-              onMouseEnter={() => {
-                if (
-                  window.matchMedia("(hover: hover) and (pointer: fine)")
-                    .matches
-                ) {
-                  setIsZoomed(true);
-                }
-              }}
-              onMouseLeave={() => setIsZoomed(false)}
-              onMouseMove={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
+           
+<div
+  className="
+    w-full sm:w-[80%] mb-1 relative
+    rounded-lg overflow-hidden
+    cursor-crosshair
+    touch-pan-y
+  "
+  onMouseEnter={() => {
+    if (
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      setIsZoomed(true);
+    }
+  }}
+  onMouseLeave={() => setIsZoomed(false)}
+  onMouseMove={(e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
 
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                const y = ((e.clientY - rect.top) / rect.height) * 100;
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
 
-                setZoomPosition({ x, y });
-              }}
+    setZoomPosition({ x, y });
+  }}
+  onTouchStart={() => setIsZoomed(true)}
+  onTouchMove={handleTouchMove}
+  onTouchEnd={() => setIsZoomed(false)}
+  onTouchCancel={() => setIsZoomed(false)}
+>
+  {displayImage ? (
+    <img
+      src={displayImage}
+      className={`
+        w-full h-auto sm:h-[98%]
+        object-contain rounded-md
+        transition-transform duration-150 ease-out
+        ${isZoomed ? "scale-125" : "scale-100"}
+      `}
+      style={{
+        transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
+      }}
+      alt={productData.name}
+    />
+  ) : (
+    <div className="w-full h-75 flex items-center justify-center bg-gray-100 rounded-md text-gray-500">
+      No product image available
+    </div>
+  )}
 
-              onTouchStart = {() => setIsZoomed (true)}
-              onTouchMove = {handleTouchMove}
-              onTouchEnd = {() => setIsZoomed (false)}
-            >
-              {displayImage ? (
-                <img
-                  src={displayImage}
-                  className={`
-                              w-full h-auto sm:h-[98%]
-                              object-contain rounded-md
-                              transition-transform duration-150 ease-out
-                              ${isZoomed ? "scale-125" : "scale-100"}
-                            `}
-                  style={{
-                    transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
-                  }}
-                  alt={productData.name}
-                />
-              ) : (
-                <div className="w-full h-75 flex items-center justify-center bg-gray-100 rounded-md text-gray-500">
-                  No product image available
-                </div>
-              )}
+  {/* Wishlist */}
+  <button
+    type="button"
+    onClick={handleWishlist}
+    disabled={wishlistLoading}
+    aria-label={
+      isInWishList(productData._id)
+        ? "Remove from wishlist"
+        : "Add to wishlist"
+    }
+    className="absolute top-2 right-4 text-2xl z-10"
+  >
+    {wishlistLoading ? (
+      <span className="block h-6 w-6 rounded-full border-2 border-gray-300 border-t-black animate-spin" />
+    ) : isInWishList(productData._id) ? (
+      "❤️"
+    ) : (
+      "🤍"
+    )}
+  </button>
+</div>
 
-              {/* Wishlist */}
-              <button
-                type="button"
-                onClick={handleWishlist}
-                disabled={wishlistLoading}
-                aria-label={
-                  isInWishList(productData._id)
-                    ? "Remove from wishlist"
-                    : "Add to wishlist"
-                }
-                className="absolute top-2 right-4 text-2xl z-10"
-              >
-                {wishlistLoading ? (
-                  <span className="block h-6 w-6 rounded-full border-2 border-gray-300 border-t-black animate-spin" />
-                ) : isInWishList(productData._id) ? (
-                  "❤️"
-                ) : (
-                  "🤍"
-                )}
-              </button>
-            </div>
           </div>
         </div>
 
