@@ -4,14 +4,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import adminAxios from "../utils/AdminAxios";
 
-const defaultSizes = [
-  { size: "S", stock: 0 },
-  { size: "M", stock: 0 },
-  { size: "L", stock: 0 },
-  { size: "XL", stock: 0 },
-  { size: "XXL", stock: 0 },
-];
-
 function UpdateProduct() {
   const { productId } = useParams();
   const navigate = useNavigate();
@@ -29,8 +21,12 @@ function UpdateProduct() {
   const [subCategory, setSubCategory] = useState("Topwear");
   const [price, setPrice] = useState("");
   const [oldPrice, setOldPrice] = useState("");
-  const [sizes, setSizes] = useState(defaultSizes);
   const [isFeatured, setIsFeatured] = useState(false);
+
+  // Each variant has its own sizes and stock
+  // Example: { variantId1: [{ size: "S", stock: 10 }] }
+  const [variantSizes, setVariantSizes] = useState({});
+  const [savingSizes, setSavingSizes] = useState(null);
 
   // Additional product information
   const [features, setFeatures] = useState("");
@@ -64,6 +60,19 @@ function UpdateProduct() {
 
         setProduct(data);
 
+        // Initialize sizes separately for every color variant
+        setVariantSizes(
+          Object.fromEntries(
+            (data.variants || []).map((variant) => [
+              variant._id,
+              (variant.sizes || []).map((item) => ({
+                size: item.size,
+                stock: item.stock,
+              })),
+            ])
+          )
+        );
+
         setName(data.name || "");
         setShortDescription(data.shortDescription || "");
         setMediumDescription(data.mediumDescription || "");
@@ -74,12 +83,6 @@ function UpdateProduct() {
 
         setPrice(data.price ?? "");
         setOldPrice(data.oldPrice ?? "");
-
-        setSizes(
-          data.sizes?.length > 0
-            ? data.sizes.map((item) => ({ ...item }))
-            : defaultSizes.map((item) => ({ ...item }))
-        );
 
         setIsFeatured(data.isFeatured || false);
 
@@ -101,6 +104,7 @@ function UpdateProduct() {
         setCareInstructions(data.careInstructions || "");
       } catch (error) {
         console.error("Fetch product error:", error);
+
         toast.error(
           error.response?.data?.message || "Failed to load product"
         );
@@ -113,33 +117,127 @@ function UpdateProduct() {
   }, [productId]);
 
   // --------------------------------------------------
-  // Sizes and Stock
+  // Variant Sizes and Stock
   // --------------------------------------------------
 
-  const handleSizeChange = (index, field, value) => {
-    setSizes((previous) =>
-      previous.map((item, i) =>
-        i === index
-          ? {
-              ...item,
-              [field]: field === "stock" ? Number(value) : value,
-            }
-          : item
-      )
-    );
-  };
-
-  const addSize = () => {
-    setSizes((previous) => [
+  const handleVariantSizeChange = (
+    variantId,
+    index,
+    field,
+    value
+  ) => {
+    setVariantSizes((previous) => ({
       ...previous,
-      { size: "", stock: 0 },
-    ]);
+      [variantId]: (previous[variantId] || []).map((item, i) =>
+        i === index
+          ? { ...item, [field]: value }
+          : item
+      ),
+    }));
   };
 
-  const removeSize = (index) => {
-    setSizes((previous) =>
-      previous.filter((_, i) => i !== index)
-    );
+  const addVariantSize = (variantId) => {
+    setVariantSizes((previous) => ({
+      ...previous,
+      [variantId]: [
+        ...(previous[variantId] || []),
+        { size: "", stock: "" },
+      ],
+    }));
+  };
+
+  const removeVariantSize = (variantId, index) => {
+    setVariantSizes((previous) => ({
+      ...previous,
+      [variantId]: (previous[variantId] || []).filter(
+        (_, i) => i !== index
+      ),
+    }));
+  };
+
+  // --------------------------------------------------
+  // Save Sizes and Stock for One Color Variant
+  // --------------------------------------------------
+
+  const handleSaveVariantSizes = async (variant) => {
+    const sizes = variantSizes[variant._id] || [];
+
+    if (sizes.length === 0) {
+      toast.error("At least one size is required");
+      return;
+    }
+
+    // Basic frontend validation
+    const usedSizes = new Set();
+
+    for (const item of sizes) {
+      const size = item.size?.trim();
+
+      if (!size) {
+        toast.error("Please enter every size");
+        return;
+      }
+
+      if (
+        item.stock === "" ||
+        item.stock === null ||
+        item.stock === undefined
+      ) {
+        toast.error("Please enter stock for every size");
+        return;
+      }
+
+      const stock = Number(item.stock);
+
+      if (!Number.isInteger(stock) || stock < 0) {
+        toast.error("Stock must be a non-negative integer");
+        return;
+      }
+
+      const normalizedSize = size.toLowerCase();
+
+      if (usedSizes.has(normalizedSize)) {
+        toast.error(`Duplicate size: ${size}`);
+        return;
+      }
+
+      usedSizes.add(normalizedSize);
+    }
+
+    try {
+      setSavingSizes(variant._id);
+
+      const response = await adminAxios.patch(
+        `/api/v1/product/${productId}/variants/${variant._id}/sizes`,
+        { sizes }
+      );
+
+      if (response.data.success) {
+        setProduct(response.data.product);
+
+        // Update only the saved variant's sizes
+        setVariantSizes((previous) => ({
+          ...previous,
+          [variant._id]: response.data.variant.sizes.map((item) => ({
+            size: item.size,
+            stock: item.stock,
+          })),
+        }));
+
+        toast.success(
+          response.data.message || "Sizes and stock updated successfully"
+        );
+      }
+    } catch (error) {
+      console.error("Save variant sizes error:", error);
+
+      toast.error(
+        error.response?.data?.message ||
+          "Failed to update sizes and stock"
+      );
+    } finally {
+      setSavingSizes(null);
+    }
   };
 
   // --------------------------------------------------
@@ -170,7 +268,7 @@ function UpdateProduct() {
   };
 
   // --------------------------------------------------
-  // Update Product Information
+  // Update General Product Information
   // --------------------------------------------------
 
   const handleUpdateProduct = async (event) => {
@@ -178,6 +276,18 @@ function UpdateProduct() {
 
     if (!name.trim()) {
       toast.error("Product name is required");
+      return;
+    }
+
+    if (
+      price === "" ||
+      oldPrice === "" ||
+      !Number.isFinite(Number(price)) ||
+      !Number.isFinite(Number(oldPrice)) ||
+      Number(price) < 0 ||
+      Number(oldPrice) < 0
+    ) {
+      toast.error("Please enter valid product prices");
       return;
     }
 
@@ -207,7 +317,6 @@ function UpdateProduct() {
           subCategory,
           price: Number(price),
           oldPrice: Number(oldPrice),
-          sizes,
           isFeatured,
           features: formattedFeatures,
           specifications: formattedSpecifications,
@@ -588,61 +697,7 @@ function UpdateProduct() {
           </div>
         </div>
 
-        {/* Sizes and Stock */}
-
-        <div className="mb-6">
-          <div className="flex justify-between items-center mb-3">
-            <h3 className="font-medium">Sizes & Stock</h3>
-
-            <button
-              type="button"
-              onClick={addSize}
-              className="border px-3 py-2 rounded hover:bg-sky-400 hover:text-white"
-            >
-              + Add Size
-            </button>
-          </div>
-
-          <div className="space-y-3">
-            {sizes.map((item, index) => (
-              <div
-                key={index}
-                className="flex flex-wrap gap-3 items-center"
-              >
-                <input
-                  type="text"
-                  value={item.size}
-                  placeholder="Size"
-                  onChange={(e) =>
-                    handleSizeChange(index, "size", e.target.value)
-                  }
-                  className="border rounded px-3 py-2 w-32"
-                />
-
-                <input
-                  type="number"
-                  min="0"
-                  value={item.stock}
-                  placeholder="Stock"
-                  onChange={(e) =>
-                    handleSizeChange(index, "stock", e.target.value)
-                  }
-                  className="border rounded px-3 py-2 w-32"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => removeSize(index)}
-                  className="border px-3 py-2 rounded hover:bg-black hover:text-white"
-                >
-                  Remove
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Features */}
+        {/* Product Features */}
 
         <div className="mb-6">
           <label className="block mb-2 font-medium">
@@ -772,16 +827,16 @@ function UpdateProduct() {
       </form>
 
       {/* ==============================================
-          PRODUCT VARIANT IMAGES
+          PRODUCT COLOR VARIANTS
       ============================================== */}
 
       <div className="bg-white border rounded-lg p-6">
         <h2 className="text-xl font-medium mb-2">
-          Product Images
+          Product Variants
         </h2>
 
         <p className="text-sm text-gray-500 mb-6">
-          Manage images separately for each product color.
+          Manage sizes, stock, and images separately for each product color.
           Each color can have a maximum of 5 images.
         </p>
 
@@ -790,6 +845,7 @@ function UpdateProduct() {
             {product.variants.map((variant) => {
               const variantImages = variant.images || [];
               const previews = selectedImages[variant._id] || [];
+              const sizes = variantSizes[variant._id] || [];
 
               const remainingSlots =
                 5 - variantImages.length - previews.length;
@@ -801,7 +857,7 @@ function UpdateProduct() {
                 >
                   {/* Color Heading */}
 
-                  <div className="flex items-center gap-3 mb-4">
+                  <div className="flex items-center gap-3 mb-5">
                     <span
                       className="w-6 h-6 rounded-full border"
                       style={{
@@ -818,7 +874,122 @@ function UpdateProduct() {
                     </span>
                   </div>
 
-                  {/* Existing Images */}
+                  {/* ======================================
+                      SIZES AND STOCK FOR THIS COLOR
+                  ====================================== */}
+
+                  <div className="mb-6 border rounded-lg p-4 bg-gray-50">
+                    <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+                      <h4 className="font-semibold">
+                        Sizes & Stock - {variant.color?.name}
+                      </h4>
+
+                      <button
+                        type="button"
+                        onClick={() => addVariantSize(variant._id)}
+                        className="border bg-white px-3 py-2 rounded hover:bg-sky-500 hover:text-white"
+                      >
+                        + Add Size
+                      </button>
+                    </div>
+
+                    <div className="space-y-3">
+                      {sizes.map((item, index) => (
+                        <div
+                          key={`${variant._id}-${index}`}
+                          className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-center"
+                        >
+                          <div>
+                            <label className="block text-sm mb-1">
+                              Size
+                            </label>
+
+                            <input
+                              type="text"
+                              value={item.size}
+                              placeholder="Example: S, M, L"
+                              onChange={(e) =>
+                                handleVariantSizeChange(
+                                  variant._id,
+                                  index,
+                                  "size",
+                                  e.target.value
+                                )
+                              }
+                              className="w-full border rounded px-3 py-2 bg-white"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-sm mb-1">
+                              Stock Quantity
+                            </label>
+
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              value={item.stock}
+                              placeholder="Enter stock"
+                              onChange={(e) =>
+                                handleVariantSizeChange(
+                                  variant._id,
+                                  index,
+                                  "stock",
+                                  e.target.value
+                                )
+                              }
+                              className="w-full border rounded px-3 py-2 bg-white"
+                            />
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              removeVariantSize(variant._id, index)
+                            }
+                            className="border px-3 py-2 rounded hover:bg-red-500 hover:text-white"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+
+                      {sizes.length === 0 && (
+                        <p className="text-sm text-gray-500">
+                          No sizes added for this color yet.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleSaveVariantSizes(variant)}
+                        disabled={
+                          savingSizes !== null ||
+                          sizes.length === 0
+                        }
+                        className="bg-black text-white px-4 py-2 rounded disabled:opacity-50"
+                      >
+                        {savingSizes === variant._id
+                          ? "Saving..."
+                          : "Save Sizes & Stock"}
+                      </button>
+
+                      <span className="text-sm text-gray-500">
+                        {sizes.length} size(s) configured
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* ======================================
+                      EXISTING IMAGES
+                  ====================================== */}
+
+                  <h4 className="font-medium mb-3">
+                    Existing Images
+                  </h4>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 mb-5">
                     {variantImages.map((image) => {
@@ -859,7 +1030,9 @@ function UpdateProduct() {
                     </p>
                   )}
 
-                  {/* New Image Previews */}
+                  {/* ======================================
+                      NEW IMAGE PREVIEWS
+                  ====================================== */}
 
                   {previews.length > 0 && (
                     <div className="mb-5">
@@ -882,10 +1055,7 @@ function UpdateProduct() {
                             <button
                               type="button"
                               onClick={() =>
-                                removePreviewImage(
-                                  variant._id,
-                                  index
-                                )
+                                removePreviewImage(variant._id, index)
                               }
                               className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded text-xs"
                             >
@@ -897,7 +1067,9 @@ function UpdateProduct() {
                     </div>
                   )}
 
-                  {/* Add Images */}
+                  {/* ======================================
+                      ADD IMAGES
+                  ====================================== */}
 
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="border rounded px-4 py-2 cursor-pointer hover:bg-gray-100">

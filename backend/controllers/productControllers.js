@@ -863,36 +863,122 @@ export const updateProductImage = async (req, res) => {
   }
 };
 
-// export const updateVariantSizes = async (req, res) => {
-//   try {
-//     const {productId, variantId} = req.params;
-//     const {sizes} = req.body;
+export const updateVariantSizes = async (req, res) => {
+  try {
+    const {productId, variantId} = req.params;
+    const {sizes} = req.body;
 
-//     //-----Validate IDs-----
+    //-----Validate IDs-----
 
-//     if (!mongoose.isValidObjectId(productId) || !mongoose.isValidObjectId(variantId)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid product or variant ID",
-//       });
-//     }
+    if (!mongoose.isValidObjectId(productId) || !mongoose.isValidObjectId(variantId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product or variant ID",
+      });
+    }
 
-//     // ----- Validate Sizes array-----
+    // ----- Validate Sizes array-----
 
-//     if(!Array.isArray(sizes) || sizes.length === 0) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "At least "
-//       })
-//     }
-//   } catch (error) {
-//     console.error ("Update Variant Size error:", error);
-//     return res.status(500).json({
-//       success: false,
-//       message: error.message || "Failed to update variant size"
-//     })
-//   }
-// }
+    if(!Array.isArray(sizes) || sizes.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one size is required",
+      });
+
+    }
+      const usedSizes = new Set();
+      const formattedSizes = [];
+
+      // Validate each size and stock
+
+      for (const item of sizes) {
+        if (typeof item.size !== "string" || 
+           item.size.trim() === "" ||
+           item.stock === "" ||
+           item.stock === null || 
+           item.stock === undefined
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid size or stock information",
+          });
+        }
+        const size = item.size.trim();
+        const stock = Number(item.stock);
+
+        if (!Number.isInteger(stock) || stock < 0) {
+          return res.status(400).json({
+            success: false,
+            message: "Stock must be a non-negative integer",
+          });
+        }
+
+        // Prevent duplicate sizes 
+
+        const normalizedSize = size.toLowerCase();
+
+        if (usedSizes.has(normalizedSize)){
+          return res.status(400).json({
+            success: false,
+            message: `Duplicate size: ${size}`,
+          });
+        }
+
+        usedSizes.add(normalizedSize);
+
+        formattedSizes.push({
+          size,
+          stock,
+
+        });
+      }
+
+     
+
+      // Find Product
+
+      const product = await Product.findById(productId);
+      
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          message: "Product not found",
+        });
+      }
+    
+      // Find selected color variant
+
+      const variant = product.variants.id(variantId);
+
+      if (!variant) {
+        return res.status(404).json({
+          success: false,
+          message:"Product color variant not found",
+        });
+      }
+  
+      // -----Update selected variant sizes-----
+
+       variant.sizes = formattedSizes;
+       
+      await product.save();
+
+      // Send response
+
+      return res.status(200).json({
+        success: true,
+        message: `${variant.color.name} sizes updated successfully`,
+        product,
+        variant,
+      })
+  } catch (error) {
+    console.error ("Update Variant Size error:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || "Failed to update variant size"
+    })
+  }
+}
 
 
 export const deleteProduct = async (req, res) => {
