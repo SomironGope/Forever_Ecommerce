@@ -28,6 +28,19 @@ function ProductDetails({ productId }) {
     y: 50,
   });
 
+
+  // Handle Touch Move for Zooming
+
+  const handleTouchMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const touch = e.touchs[0];
+
+    const x = ((touch.clientX - rect.left) / rect.width ) * 100;
+    const y = ((touch.clientY - rect.top ) / rect.height ) * 100;
+
+    setZoomPosition({ x, y});
+  }
+
   // -----------Find Product---------------
   const productData = useMemo(
     () => products.find((item) => item._id === productId),
@@ -141,6 +154,10 @@ function ProductDetails({ productId }) {
 
                 setZoomPosition({ x, y });
               }}
+
+              onTouchStart = {() => setIsZoomed (true)}
+              onTouchMove = {handleTouchMove}
+              onTouchEnd = {() => setIsZoomed (false)}
             >
               {displayImage ? (
                 <img
