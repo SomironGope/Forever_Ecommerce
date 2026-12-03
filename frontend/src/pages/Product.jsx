@@ -6,7 +6,6 @@ import ReviewSection from "../components/ReviewSection";
 
 function Products() {
   const { productId } = useParams();
-
   // Remount ProductDetails when productId changes.
   // This automatically resets its local state.
   return <ProductDetails key={productId} productId={productId} />;
@@ -23,6 +22,11 @@ function ProductDetails({ productId }) {
 
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [cartLoading, setCartLoading] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [zoomPosition, setZoomPosition] = useState({
+    x: 50,
+    y: 50,
+  });
 
   // -----------Find Product---------------
   const productData = useMemo(
@@ -54,7 +58,6 @@ function ProductDetails({ productId }) {
     setImage(null);
     setSize("");
   };
-
 
   // ---------------- Wishlist ----------------
   const handleWishlist = async () => {
@@ -91,32 +94,66 @@ function ProductDetails({ productId }) {
   return productData ? (
     <div>
       {/* -----------------------Product Information------------------- */}
-      <div className="w-full flex justify-between sm:gap-x-3 flex-col sm:flex-row pt-10 transition-opacity ease-in duration-500 opacity-100">
+      <div className="w-full sm:max-h-screen flex justify-between sm:gap-x-3 flex-col sm:flex-row pt-10 transition-opacity ease-in duration-500 opacity-100">
         {/* =====================Left side: Product Images================= */}
         <div className="flex-1 gap-2 sm:flex-row">
-          <div className="flex flex-col-reverse sm:flex-row gap-x-2">
+          <div className="flex flex-col-reverse sm:flex-row gap-x-2 rounded-md">
             {/* -----------------Small Images-----------------*/}
-            <div className = "grid grid-cols-4 gap-2 mt-2 w-full sm:flex sm:flex-col sm:gap-0 sm:mt-0 sm:overflow-y-auto sm:w-[18%] sm:shrink-0">
+            <div className="grid grid-cols-4 gap-2 mt-2 w-full sm:h-auto sm:flex sm:flex-col sm:gap-0 sm:mt-0 sm:overflow-y-auto sm:w-[18%] sm:shrink-0">
               {selectedVariant?.images?.map((item, index) => (
                 <img
                   onClick={() => setImage(item.url)}
                   src={item.url}
                   key={item.public_id || index}
-                  className={`w-full aspect-3/4 sm:aspect-auto sm:w-full sm:mb-3 shrink-0 rounded-md cursor-pointer object-cover
+                  className={`w-full aspect-3/4 sm:aspect-auto rounded-md sm:w-full sm:mb-3 shrink-0 cursor-pointer hover:scale-105 transition hover:rounded-md shadow shadow-gray-400
                     ${
-                    displayImage === item.url ? "border-2 border-black" : ""
-                  }`}
+                      displayImage === item.url
+                        ? "border-2 border-gray-600 rounded-md "
+                        : ""
+                    }`}
                   alt={productData.name}
                 />
               ))}
             </div>
 
             {/* ------------------Main Image----------------- */}
-            <div className="w-full sm:w-[80%] mb-1 relative">
+            {/* ------------------Main Image with Zoom----------------- */}
+            <div
+              className="
+                          w-full sm:w-[80%] mb-1 relative
+                          rounded-lg overflow-hidden
+                          cursor-crosshair
+                        "
+              onMouseEnter={() => {
+                if (
+                  window.matchMedia("(hover: hover) and (pointer: fine)")
+                    .matches
+                ) {
+                  setIsZoomed(true);
+                }
+              }}
+              onMouseLeave={() => setIsZoomed(false)}
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+                setZoomPosition({ x, y });
+              }}
+            >
               {displayImage ? (
                 <img
                   src={displayImage}
-                  className="w-full h-auto sm:h-[98%] object-contain rounded-md"
+                  className={`
+                              w-full h-auto sm:h-[98%]
+                              object-contain rounded-md
+                              transition-transform duration-150 ease-out
+                              ${isZoomed ? "scale-125" : "scale-100"}
+                            `}
+                  style={{
+                    transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`,
+                  }}
                   alt={productData.name}
                 />
               ) : (
@@ -125,22 +162,17 @@ function ProductDetails({ productId }) {
                 </div>
               )}
 
+              {/* Wishlist */}
               <button
                 type="button"
                 onClick={handleWishlist}
                 disabled={wishlistLoading}
                 aria-label={
-                  wishlistLoading
-                    ? "Updating wishlist"
-                    : isInWishList(productData._id)
-                      ? "Remove from wishlist"
-                      : "Add to wishlist"
+                  isInWishList(productData._id)
+                    ? "Remove from wishlist"
+                    : "Add to wishlist"
                 }
-                className={`absolute top-2 right-4 text-2xl transition-transform ${
-                  wishlistLoading
-                    ? "opacity-60 cursor-not-allowed"
-                    : "hover:scale-110"
-                }`}
+                className="absolute top-2 right-4 text-2xl z-10"
               >
                 {wishlistLoading ? (
                   <span className="block h-6 w-6 rounded-full border-2 border-gray-300 border-t-black animate-spin" />
@@ -350,7 +382,7 @@ function ProductDetails({ productId }) {
                       Product Features
                     </h3>
 
-                    {productData.features.map((feature, index) => (
+                    {productData.features?.map((feature, index) => (
                       <div
                         key={index}
                         className="flex items-center gap-3 px-4 py-3 text-sm"

@@ -1,6 +1,6 @@
 import express from 'express';
 import {isAuthenticate,isAdmin} from '../middleware/isAuthenticate.js'
-import {addProduct, addProductVariantImages, deleteProduct, deleteProductVariantImage, getAlProducts, getBestSellers, getLatestProducts, getRecommendedProducts, getRelativeProducts, getSignleProduct, updateProduct, updateProductImage} from '../controllers/productControllers.js';
+import {addProduct, addProductVariantImages, deleteProduct, deleteProductVariantImage, getAlProducts, getBestSellers, getLatestProducts, getRecommendedProducts, getRelativeProducts, getSignleProduct, updateProduct, updateProductImage,updateVariantSizes} from '../controllers/productControllers.js';
 import { multipleUploadImg,addProductUpload } from '../multer/Multer.js';
 
 const router = express.Router();
@@ -36,6 +36,7 @@ router.post('/:productId/variants/:variantId/images',isAuthenticate, isAdmin, mu
 // Update Product Images
 router.put ('/:productId/variants/:variantId/images',isAuthenticate,isAdmin,multipleUploadImg,updateProductImage);
 
+router.patch ('/:productId/variants/:variantId/sizes', isAuthenticate, isAdmin, updateVariantSizes);
 // Delete Product Images
 
 router.delete('/:productId/variants/:variantId/images', isAuthenticate, isAdmin, deleteProductVariantImage);
