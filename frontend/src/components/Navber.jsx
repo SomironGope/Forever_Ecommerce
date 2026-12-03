@@ -210,7 +210,7 @@ function Navber() {
               </p>
             </Link>
 
-            <Link to="/wishlist" className="relative">
+            <Link to="/wishlist" onClick = {() => setVisibleMenu(false)} className="relative">
           <FaRegHeart className="w-6 min-w-6"/>
           <p className="absolute -right-1.25 -bottom-1.25 w-4 text-center leading-4 bg-red-600 text-white aspect-square rounded-full text-[8px]">
             {getWishListCount()}

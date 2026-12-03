@@ -863,6 +863,37 @@ export const updateProductImage = async (req, res) => {
   }
 };
 
+// export const updateVariantSizes = async (req, res) => {
+//   try {
+//     const {productId, variantId} = req.params;
+//     const {sizes} = req.body;
+
+//     //-----Validate IDs-----
+
+//     if (!mongoose.isValidObjectId(productId) || !mongoose.isValidObjectId(variantId)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid product or variant ID",
+//       });
+//     }
+
+//     // ----- Validate Sizes array-----
+
+//     if(!Array.isArray(sizes) || sizes.length === 0) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "At least "
+//       })
+//     }
+//   } catch (error) {
+//     console.error ("Update Variant Size error:", error);
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message || "Failed to update variant size"
+//     })
+//   }
+// }
+
 
 export const deleteProduct = async (req, res) => {
   try {
