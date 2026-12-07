@@ -32,6 +32,8 @@ function ProductItem({ _id, image, name, price, oldPrice }) {
             className="w-full aspect-3/4 rounded-md object-cover transition-transform hover:scale-105"
             src={image}
             alt={name}
+            loading="eager"
+            decoding="async"
           />
         </Link>
 

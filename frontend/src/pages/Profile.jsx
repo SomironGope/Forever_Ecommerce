@@ -327,7 +327,7 @@ function Profile() {
   const fullName = `${user?.firstName || ""} ${user?.lastName || ""}`.trim();
 
   const inputClass = (field) => `w-full min-w-0 rounded-lg border px-3 py-2.5 
-     text-sm outline-none transition-colors focus:border-gray-900 focus:ring-2 focus:ring-gray-200
+     text-sm outline-none transition-colors focus:border-green-600 focus:ring-2 focus:ring-gray-200
      disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-600 
      ${errors[field] ? "border-red-500" : "border-gray-200"}
      `;
@@ -524,9 +524,9 @@ function Profile() {
                   disabled={!editing || saving}
                   aria-invalid={Boolean(errors.firstName)}
                   aria-describedby={
-                    errors.firstName ? "firstName-error" : undefined
+                  errors.firstName ? "firstName-error" : undefined
                   }
-                  className={inputClass("firstName")}
+                  className={inputClass("firstName ")}
                 />
 
                 {errors.firstName && (
@@ -561,7 +561,7 @@ function Profile() {
                   disabled={!editing || saving}
                   aria-invalid={Boolean(errors.lastName)}
                   aria-describedby={
-                    errors.lastName ? "lastName-error" : undefined
+                  errors.lastName ? "lastName-error" : undefined
                   }
                   className={inputClass("lastName")}
                 />

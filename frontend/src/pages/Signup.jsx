@@ -51,91 +51,177 @@ function Signup() {
   };
 
   return (
-    <form
+<form
       onSubmit={submitHandler}
-      className="flex flex-col items-center w-[90%] sm:max-96 m-auto mt-14 gap-4 text-gray-800"
+      className="w-[90%] max-w-md mx-auto min-h-[75vh] flex items-center justify-center py-10 text-gray-800"
     >
-      <div className="inline-flex items-center gap-2 mb-2 mt-10">
-        <p className="prata-regular text-3xl">Sign Up</p>
-        <hr className="border-none h-[1.5px] w-8 bg-gray-800" />
-      </div>
+      <div className="w-full bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-xl shadow-gray-200/70">
 
-      <input
-        className="w-full px-3 py-2 sm:w-100 text-sm border-2 border-gray-600 rounded-sm outline-none focus:border-sky-500"
-        type="text"
-        id="firstName"
-        name="firstName"
-        value={formData.firstName}
-        onChange={handleChange}
-        placeholder="Enter your first name"
-        autoComplete="given-name"
-        required
-      />
-      <input
-        className="w-full px-3 py-2 sm:w-100 text-sm border-2 border-gray-600 rounded-sm outline-none focus:border-sky-500"
-        type="text"
-        id="lastName"
-        name="lastName"
-        value={formData.lastName}
-        onChange={handleChange}
-        placeholder="Enter your last name"
-        autoComplete="family-name"
-        required
-      />
+        {/* Header */}
+        <div className="relative bg-[#b5e48c] px-6 py-8 text-center overflow-hidden">
 
-      <input
-        className="w-full px-3 py-2 sm:w-100 text-sm border-2 border-gray-600 rounded-sm outline-none focus:border-sky-500"
-        type="email"
-        id="email"
-        name="email"
-        value={formData.email}
-        onChange={handleChange}
-        placeholder="Enter your email"
-        autoComplete="email"
-        required
-      />
+          <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/20" />
+          <div className="absolute -bottom-16 -left-10 w-40 h-40 rounded-full bg-white/20" />
 
-      <div className="w-full sm:w-100 relative">
-        <input
-          className="w-full px-3 pr-10 py-2 sm:w-100 text-sm border-2 border-gray-600 rounded-sm outline-none focus:border-sky-500"
-          type={showPassword ? "text" : "password"}
-          id="password"
-          name="password"
-          value={formData.password}
-          onChange={handleChange}
-          placeholder="Enter your password"
-          autoComplete="new-password"
-          minLength={8}
-          required
-        />
+          <div className="relative">
+            <p className="text-xs font-semibold tracking-[3px] uppercase text-gray-700 mb-2">
+              Join Forever
+            </p>
 
-        <button
-          type="button"
-          onClick={() => setShowPassword((prev) => !prev)}
-          className="absolute top-1/2 right-3 -translate-y-1/2 text-gray-600 hover:text-sky-600
-          focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded"
-          aria-label={showPassword ? "Hide password" : "Show password"}
-          aria-pressed={showPassword}
-        >
-          {showPassword ? <FaEyeSlash /> : <IoEyeSharp />}
-        </button>
-      </div>
+            <h1 className="prata-regular text-3xl sm:text-4xl text-gray-900">
+              Create Account
+            </h1>
 
-      <div className="w-full flex justify-between text-[11px] sm:text-sm mt-2 sm:w-100">
-        <div className="flex gap-3">
-          <p className="shrink-0">If you have an account? </p>
-          <Link to="/login">
-            <p className="cursor-pointer hover:text-sky-900">Login</p>
-          </Link>
+            <p className="text-sm text-gray-700 mt-3">
+              Create an account and enjoy your shopping experience.
+            </p>
+          </div>
+        </div>
+
+        {/* Form Body */}
+        <div className="px-5 sm:px-8 py-8">
+
+          {/* First Name */}
+          <div className="mb-4">
+            <label
+              htmlFor="firstName"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
+              First Name
+            </label>
+
+            <input
+              type="text"
+              id="firstName"
+              name="firstName"
+              value={formData.firstName}
+              onChange={handleChange}
+              placeholder="Enter your first name"
+              autoComplete="given-name"
+              required
+              className="w-full px-4 py-3 text-base bg-gray-50 border border-gray-200 rounded-lg outline-none transition-all duration-200 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-100 placeholder:text-gray-400"
+            />
+          </div>
+
+          {/* Last Name */}
+          <div className="mb-4">
+            <label
+              htmlFor="lastName"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
+              Last Name
+            </label>
+
+            <input
+              type="text"
+              id="lastName"
+              name="lastName"
+              value={formData.lastName}
+              onChange={handleChange}
+              placeholder="Enter your last name"
+              autoComplete="family-name"
+              required
+              className="w-full px-4 py-3 text-base bg-gray-50 border border-gray-200 rounded-lg outline-none transition-all duration-200 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-100 placeholder:text-gray-400"
+            />
+          </div>
+
+          {/* Email */}
+          <div className="mb-4">
+            <label
+              htmlFor="email"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
+              Email Address
+            </label>
+
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="example@email.com"
+              autoComplete="email"
+              required
+              className="w-full px-4 py-3 text-base bg-gray-50 border border-gray-200 rounded-lg outline-none transition-all duration-200 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-100 placeholder:text-gray-400"
+            />
+          </div>
+
+          {/* Password */}
+          <div className="mb-4">
+            <label
+              htmlFor="password"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
+              Password
+            </label>
+
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Create a password"
+                autoComplete="new-password"
+                minLength={8}
+                required
+                className="w-full px-4 py-3 pr-12 text-base bg-gray-50 border border-gray-200 rounded-lg outline-none transition-all duration-200 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-100 placeholder:text-gray-400"
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-3 flex items-center justify-center text-gray-500 hover:text-green-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 rounded"
+              >
+                {showPassword ? (
+                  <FaEyeSlash className="text-xl" />
+                ) : (
+                  <IoEyeSharp className="text-xl" />
+                )}
+              </button>
+            </div>
+
+            <p className="text-xs text-gray-400 mt-2">
+              Password must contain at least 8 characters.
+            </p>
+          </div>
+
+          {/* Signup Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 mt-3 bg-gray-900 text-white text-sm font-semibold tracking-wider rounded-lg transition-all duration-300 hover:bg-green-700 hover:shadow-lg hover:shadow-green-700/20 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}
+          </button>
+
+          {/* Login Link */}
+          <div className="flex flex-wrap justify-center items-center gap-1 mt-7 text-sm">
+            <p className="text-gray-500">
+              Already have an account?
+            </p>
+
+            <Link
+              to="/login"
+              className="font-semibold text-green-700 hover:text-green-900 transition-colors"
+            >
+              Login
+            </Link>
+          </div>
+
+          {/* Footer */}
+          <div className="mt-7 pt-5 border-t border-gray-100 text-center">
+            <p className="text-xs tracking-widest text-gray-400 uppercase">
+              Forever Ecommerce
+            </p>
+          </div>
+
         </div>
       </div>
-      <button
-        type="submit"
-        disabled={loading}
-        className="text-sm px-8 py-2 mt-5 tracking-wider bg-black text-white rounded-sm cursor-pointer transition-all ease-in-out duration-300 hover:bg-pink-500 hover:text-gray-800"
-      >
-        {loading ? <p>Loading...</p> : <p>Signup</p>}
-      </button>
     </form>
   );
 }
