@@ -133,7 +133,7 @@ for (const productId in cartItems) {
             onChange={onChangeHandler}
             name="firstName"
             value={address.firstName}
-            className="border border-gray-400 rounded py-1 px-3 w-full outline-none focus:border-sky-600"
+            className="border border-gray-400  text-base  rounded py-1 px-3 w-full outline-none focus:border-green-600 "
             type="text"
             placeholder="First name"
             required
@@ -142,7 +142,7 @@ for (const productId in cartItems) {
             onChange={onChangeHandler}
             name="lastName"
             value={address.lastName}
-            className="border border-gray-400 rounded py-1 px-3 w-full outline-none focus:border-sky-600"
+            className="border border-gray-400  text-base rounded py-1 px-3 w-full outline-none focus:border-green-600 "
             type="text"
             placeholder="Last name"
             required
@@ -153,7 +153,7 @@ for (const productId in cartItems) {
           onChange={onChangeHandler}
           name="street"
           value={address.street}
-          className="border border-gray-400 rounded py-1 px-3 w-full outline-none focus:border-sky-600"
+          className="border border-gray-400 text-base rounded py-1 px-3 w-full outline-none focus:border-green-600 "
           type="text"
           placeholder="Street"
           required
@@ -163,7 +163,7 @@ for (const productId in cartItems) {
             onChange={onChangeHandler}
             name="city"
             value={address.city}
-            className="border border-gray-400 rounded py-1 px-3 w-full outline-none focus:border-sky-600"
+            className="border border-gray-400 text-base rounded py-1 px-3 w-full outline-none focus:border-green-600 "
             type="text"
             placeholder="City"
             required
@@ -174,7 +174,7 @@ for (const productId in cartItems) {
             onChange={onChangeHandler}
             name="postalCode"
             value={address.postalCode}
-            className="border border-gray-400 rounded py-1 px-3 w-full outline-none focus:border-sky-600"
+            className="border border-gray-400 text-base rounded py-1 px-3 w-full outline-none focus:border-green-600 "
             type="number"
             placeholder="PostalCode"
             required
@@ -183,7 +183,7 @@ for (const productId in cartItems) {
             onChange={onChangeHandler}
             name="country"
             value={address.country}
-            className="border border-gray-400 rounded py-1 px-3 w-full outline-none focus:border-sky-600"
+            className="border border-gray-400 text-base rounded py-1 px-3 w-full outline-none focus:border-green-600 "
             type="text"
             placeholder="Country"
             required
@@ -193,7 +193,7 @@ for (const productId in cartItems) {
           onChange={onChangeHandler}
           name="phone"
           value={address.phone}
-          className="border border-gray-400 rounded py-1 px-3 w-full outline-none focus:border-sky-600"
+          className="border border-gray-400 text-base rounded py-1 px-3 w-full outline-none focus:border-green-600 "
           type="tel"
           placeholder="Phone"
           required

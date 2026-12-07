@@ -61,20 +61,54 @@ function ChangePassword() {
     }
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full h-auto max-w-md bg-white shadow-lg rounded-lg p-6">
-        <h1 className="text-2xl font-bold text-center mb-6 ">
-          Change Password
-        </h1>
+  
+return (
+  <div className="min-h-screen w-full flex items-center justify-center px-4 py-10 bg-gray-50 rounded-md">
 
-        <form onSubmit={submitChangePassword} className="space-y-4">
+    {/* Main Card */}
+    <div className="w-full max-w-md bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-xl shadow-gray-200/70">
+
+      {/* Header */}
+      <div className="relative bg-[#b5e48c] px-6 py-9 text-center overflow-hidden">
+
+        {/* Decorative Circles */}
+        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/20" />
+        <div className="absolute -bottom-16 -left-10 w-40 h-40 rounded-full bg-white/20" />
+
+        <div className="relative">
+          <p className="text-xs font-semibold tracking-[3px] uppercase text-gray-700 mb-2">
+            Account Security
+          </p>
+
+          <h1 className="prata-regular text-3xl sm:text-4xl text-gray-900">
+            Change Password
+          </h1>
+
+          <p className="text-sm text-gray-700 mt-3 max-w-xs mx-auto leading-relaxed">
+            Create a new secure password to protect your Forever account.
+          </p>
+        </div>
+      </div>
+
+      {/* Form Body */}
+      <div className="px-5 sm:px-8 py-8">
+
+        <form onSubmit={submitChangePassword} className="space-y-5">
+
+          {/* New Password */}
           <div>
-            <label className="block mb-1">New Password</label>
+            <label
+              htmlFor="newPassword"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
+              New Password
+            </label>
 
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
+                id="newPassword"
+                name="newPassword"
                 placeholder="Enter new password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -82,54 +116,92 @@ function ChangePassword() {
                 minLength={8}
                 disabled={loading}
                 autoComplete="new-password"
-                className="w-full border rounded-md px-3 py-2 outline-none focus:border-sky-500 disabled:bg-gray-100"
+                className="w-full px-4 py-3 pr-12 text-base bg-gray-50 border border-gray-200 rounded-lg outline-none transition-all duration-200 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-100 placeholder:text-gray-400 disabled:opacity-50"
               />
 
-              <div className="absolute top-2.5 right-2">
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide new password" : "Show new password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-3 flex items-center justify-center text-gray-500 hover:text-green-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 rounded"
+              >
                 {showPassword ? (
-                  <FaEyeSlash onClick={() => setShowPassword(false)} />
+                  <FaEyeSlash className="text-xl" />
                 ) : (
-                  <IoEyeSharp onClick={() => setShowPassword(true)} />
+                  <IoEyeSharp className="text-xl" />
                 )}
-              </div>
+              </button>
             </div>
+
+            <p className="text-xs text-gray-400 mt-2">
+              Use at least 8 characters for your password.
+            </p>
           </div>
 
+          {/* Confirm Password */}
           <div>
-            <label className="block mb-1">Confirm Password</label>
+            <label
+              htmlFor="confirmPassword"
+              className="block text-sm font-semibold text-gray-700 mb-2"
+            >
+              Confirm Password
+            </label>
 
             <div className="relative">
               <input
                 type={showConfirmPassword ? "text" : "password"}
-                placeholder="Enter confirm password"
+                id="confirmPassword"
+                name="confirmPassword"
+                placeholder="Confirm your new password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                minLength={8}
                 disabled={loading}
                 autoComplete="new-password"
-                minLength={8}
-                className="w-full border rounded-md px-3 py-2 outline-none focus:border-sky-500 disabled:bg-gray-100"
+                className="w-full px-4 py-3 pr-12 text-base bg-gray-50 border border-gray-200 rounded-lg outline-none transition-all duration-200 focus:bg-white focus:border-green-600 focus:ring-2 focus:ring-green-100 placeholder:text-gray-400 disabled:opacity-50"
               />
-              <div className="absolute top-2.5 right-2 cursor-pointer">
+
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                aria-pressed={showConfirmPassword}
+                className="absolute inset-y-0 right-3 flex items-center justify-center text-gray-500 hover:text-green-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 rounded"
+              >
                 {showConfirmPassword ? (
-                  <FaEyeSlash onClick={() => setShowConfirmPassword(false)} />
+                  <FaEyeSlash className="text-xl" />
                 ) : (
-                  <IoEyeSharp onClick={() => setShowConfirmPassword(true)} />
+                  <IoEyeSharp className="text-xl" />
                 )}
-              </div>
+              </button>
             </div>
           </div>
 
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2 rounded-md bg-black text-white cursor-pointer disabled:opacity-50"
+            className="w-full py-3 mt-2 bg-gray-900 text-white text-sm font-semibold tracking-wider rounded-lg transition-all duration-300 hover:bg-green-700 hover:shadow-lg hover:shadow-green-700/20 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? "Updating..." : "Change Password"}
+            {loading ? "UPDATING PASSWORD..." : "CHANGE PASSWORD"}
           </button>
+
         </form>
+
+        {/* Footer */}
+        <div className="mt-7 pt-5 border-t border-gray-100 text-center">
+          <p className="text-xs tracking-widest text-gray-400 uppercase">
+            Forever Ecommerce
+          </p>
+        </div>
+
       </div>
     </div>
-  );
+  </div>
+);
+
 }
 
 export default ChangePassword;

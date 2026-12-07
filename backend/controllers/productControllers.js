@@ -659,114 +659,109 @@ export const updateProduct = async (req, res) => {
 // --------------------------Add Image and Select Color---------------------
 
 export const addProductVariantImages = async (req, res) => {
-
   const uploadImages = [];
   let saved = false;
-try {
-  
-  const {productId, variantId} = req.params;
-  // Validate IDs
+  try {
+    const { productId, variantId } = req.params;
+    // Validate IDs
 
-  if (!mongoose.isValidObjectId(productId) || !mongoose.isValidObjectId(variantId)) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid product or variant ID"
-    });
-  }
-  
+    if (
+      !mongoose.isValidObjectId(productId) ||
+      !mongoose.isValidObjectId(variantId)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product or variant ID",
+      });
+    }
 
-  // Find Product
+    // Find Product
 
-  const product = await Product.findById(productId);
+    const product = await Product.findById(productId);
 
-  if (!product) {
-    return res.status(404).json({
-      success: false,
-      message: "Product not found",
-    });
-  }
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
 
-  // Find selected color variants
-  const variant = product.variants.id(variantId);
+    // Find selected color variants
+    const variant = product.variants.id(variantId);
 
-  if (!variant) {
-    return res.status(404).json({
-      success: false,
-      message: "Product color variant not found",
-    });
-  }
+    if (!variant) {
+      return res.status(404).json({
+        success: false,
+        message: "Product color variant not found",
+      });
+    }
 
-  // Check uploaded files
+    // Check uploaded files
 
-  if (!req.files || req.files.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "Please select at least one image",
-    });
-  }
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please select at least one image",
+      });
+    }
 
-  // Check maximum 5 images per color
+    // Check maximum 5 images per color
 
-  if (variant.images.length + req.files.length > 5) {
-    return res.status(400).json({
-      success: false,
-      message: `You can add only ${5 - variant.images.length} more images`,
-    });
-  }
+    if (variant.images.length + req.files.length > 5) {
+      return res.status(400).json({
+        success: false,
+        message: `You can add only ${5 - variant.images.length} more images`,
+      });
+    }
 
-  // Upload new images
+    // Upload new images
 
-  for (const file of req.files) {
-    const fileUri = getDataUri(file);
+    for (const file of req.files) {
+      const fileUri = getDataUri(file);
 
-    const result = await cloudinary.uploader.upload(
-      fileUri.content, 
-      {
+      const result = await cloudinary.uploader.upload(fileUri.content, {
         folder: "mern_products",
-        resource_type: "image"
-      }
-    );
+        resource_type: "image",
+      });
 
-    uploadImages.push ({
-      url: result.secure_url,
-      public_id: result.public_id,
+      uploadImages.push({
+        url: result.secure_url,
+        public_id: result.public_id,
+      });
+    }
+
+    // Append images to seleted variant
+
+    variant.images.push(...uploadImages);
+
+    await product.save();
+    saved = true;
+
+    return res.status(200).json({
+      success: true,
+      message: "Images added successfully",
+      product,
+      images: variant.images,
+    });
+  } catch (error) {
+    console.error("Add variant images error:", error);
+
+    // Clean up newly uploaded images if database save failed
+
+    if (!saved) {
+      await Promise.allSettled(
+        uploadImages.map((image) =>
+          cloudinary.uploader.destroy(image.public_id),
+        ),
+      );
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
     });
   }
-
-
-
-  // Append images to seleted variant
-
-  variant.images.push(...uploadImages);
-
-  await product.save();
-  saved = true;
-
-  return res.status(200).json({
-    success: true,
-    message: "Images added successfully",
-    product,
-    images: variant.images,
-  });
-
-} catch (error) {
-  console.error("Add variant images error:", error);
-
-  // Clean up newly uploaded images if database save failed
-
-  if (!saved) {
-   await Promise.allSettled(
-    uploadImages.map((image) => cloudinary.uploader.destroy(image.public_id))
-
-   );
-  }
-
-  return res.status(500).json({
-    success: false,
-    message: error.message,
-  });
-}
-}
+};
 
 export const updateProductImage = async (req, res) => {
   try {
@@ -865,12 +860,15 @@ export const updateProductImage = async (req, res) => {
 
 export const updateVariantSizes = async (req, res) => {
   try {
-    const {productId, variantId} = req.params;
-    const {sizes} = req.body;
+    const { productId, variantId } = req.params;
+    const { sizes } = req.body;
 
     //-----Validate IDs-----
 
-    if (!mongoose.isValidObjectId(productId) || !mongoose.isValidObjectId(variantId)) {
+    if (
+      !mongoose.isValidObjectId(productId) ||
+      !mongoose.isValidObjectId(variantId)
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid product or variant ID",
@@ -879,107 +877,103 @@ export const updateVariantSizes = async (req, res) => {
 
     // ----- Validate Sizes array-----
 
-    if(!Array.isArray(sizes) || sizes.length === 0) {
+    if (!Array.isArray(sizes) || sizes.length === 0) {
       return res.status(400).json({
         success: false,
         message: "At least one size is required",
       });
-
     }
-      const usedSizes = new Set();
-      const formattedSizes = [];
+    const usedSizes = new Set();
+    const formattedSizes = [];
 
-      // Validate each size and stock
+    // Validate each size and stock
 
-      for (const item of sizes) {
-        if (typeof item.size !== "string" || 
-           item.size.trim() === "" ||
-           item.stock === "" ||
-           item.stock === null || 
-           item.stock === undefined
-        ) {
-          return res.status(400).json({
-            success: false,
-            message: "Invalid size or stock information",
-          });
-        }
-        const size = item.size.trim();
-        const stock = Number(item.stock);
-
-        if (!Number.isInteger(stock) || stock < 0) {
-          return res.status(400).json({
-            success: false,
-            message: "Stock must be a non-negative integer",
-          });
-        }
-
-        // Prevent duplicate sizes 
-
-        const normalizedSize = size.toLowerCase();
-
-        if (usedSizes.has(normalizedSize)){
-          return res.status(400).json({
-            success: false,
-            message: `Duplicate size: ${size}`,
-          });
-        }
-
-        usedSizes.add(normalizedSize);
-
-        formattedSizes.push({
-          size,
-          stock,
-
-        });
-      }
-
-     
-
-      // Find Product
-
-      const product = await Product.findById(productId);
-      
-      if (!product) {
-        return res.status(404).json({
+    for (const item of sizes) {
+      if (
+        typeof item.size !== "string" ||
+        item.size.trim() === "" ||
+        item.stock === "" ||
+        item.stock === null ||
+        item.stock === undefined
+      ) {
+        return res.status(400).json({
           success: false,
-          message: "Product not found",
+          message: "Invalid size or stock information",
         });
       }
-    
-      // Find selected color variant
+      const size = item.size.trim();
+      const stock = Number(item.stock);
 
-      const variant = product.variants.id(variantId);
-
-      if (!variant) {
-        return res.status(404).json({
+      if (!Number.isInteger(stock) || stock < 0) {
+        return res.status(400).json({
           success: false,
-          message:"Product color variant not found",
+          message: "Stock must be a non-negative integer",
         });
       }
-  
-      // -----Update selected variant sizes-----
 
-       variant.sizes = formattedSizes;
-       
-      await product.save();
+      // Prevent duplicate sizes
 
-      // Send response
+      const normalizedSize = size.toLowerCase();
 
-      return res.status(200).json({
-        success: true,
-        message: `${variant.color.name} sizes updated successfully`,
-        product,
-        variant,
-      })
+      if (usedSizes.has(normalizedSize)) {
+        return res.status(400).json({
+          success: false,
+          message: `Duplicate size: ${size}`,
+        });
+      }
+
+      usedSizes.add(normalizedSize);
+
+      formattedSizes.push({
+        size,
+        stock,
+      });
+    }
+
+    // Find Product
+
+    const product = await Product.findById(productId);
+
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
+
+    // Find selected color variant
+
+    const variant = product.variants.id(variantId);
+
+    if (!variant) {
+      return res.status(404).json({
+        success: false,
+        message: "Product color variant not found",
+      });
+    }
+
+    // -----Update selected variant sizes-----
+
+    variant.sizes = formattedSizes;
+
+    await product.save();
+
+    // Send response
+
+    return res.status(200).json({
+      success: true,
+      message: `${variant.color.name} sizes updated successfully`,
+      product,
+      variant,
+    });
   } catch (error) {
-    console.error ("Update Variant Size error:", error);
+    console.error("Update Variant Size error:", error);
     return res.status(500).json({
       success: false,
-      message: error.message || "Failed to update variant size"
-    })
+      message: error.message || "Failed to update variant size",
+    });
   }
-}
-
+};
 
 export const deleteProduct = async (req, res) => {
   try {
@@ -1005,29 +999,22 @@ export const deleteProduct = async (req, res) => {
       });
     }
 
-
-    
     // Collect images from every color variant
 
-
     const publicIds = [
-      ...(product.variants || [] ).flatMap((variant) => 
-      (variant.images || [] )
-      .map((image) => image.public_id).filter(Boolean)
-    ),
-  ]
-
+      ...(product.variants || []).flatMap((variant) =>
+        (variant.images || []).map((image) => image.public_id).filter(Boolean),
+      ),
+    ];
 
     // Include legacy product images if they still exist
 
-    if ( product.productImg?.length > 0 ) {
+    if (product.productImg?.length > 0) {
       publicIds.push(
-        ...product.productImg
-        .map((image) => image.public_id)
-        .filter(Boolean)
+        ...product.productImg.map((image) => image.public_id).filter(Boolean),
       );
     }
-     
+
     // Remove duplicate IDs
     const uniquePublicIds = [...new Set(publicIds)];
     // Delete Product from MongoDB
@@ -1041,16 +1028,14 @@ export const deleteProduct = async (req, res) => {
     );
 
     const successfulDeletions = results.filter(
-      (result) => result.status === "fulfilled" && 
-      result.value.result === "ok"
+      (result) => result.status === "fulfilled" && result.value.result === "ok",
     );
 
     const failedDeletions = results.filter(
-      (result) => result.status === "rejected" || 
-      result.value.result !== "ok"
+      (result) => result.status === "rejected" || result.value.result !== "ok",
     );
 
-    if (failedDeletions.length > 0 ) {
+    if (failedDeletions.length > 0) {
       console.error(
         "Some Cloudinary images could not be deleted:",
         failedDeletions,
@@ -1075,98 +1060,98 @@ export const deleteProduct = async (req, res) => {
 // ----------------------- Delete Image and Select Color----------------
 export const deleteProductVariantImage = async (req, res) => {
   try {
-    const {productId, variantId} = req.params;
-    const {public_id} = req.body;
+    const { productId, variantId } = req.params;
+    const { public_id } = req.body;
 
     // -----------Validates IDs----------------
 
-    if (!mongoose.isValidObjectId(productId) || 
-        !mongoose.isValidObjectId(variantId)) {
-          return res.status(400).json({
-            success: false,
-            message: "Invalid product or variant ID",
-          });
-        }
+    if (
+      !mongoose.isValidObjectId(productId) ||
+      !mongoose.isValidObjectId(variantId)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product or variant ID",
+      });
+    }
 
-        if (!public_id) {
-          return res.status(400).json({
-            success: false,
-            message: "Image public ID is required",
-          });
-        }
+    if (!public_id) {
+      return res.status(400).json({
+        success: false,
+        message: "Image public ID is required",
+      });
+    }
 
-        // -----------Find Product-----------------
+    // -----------Find Product-----------------
 
-        const product = await Product.findById(productId);
+    const product = await Product.findById(productId);
 
-        if (!product) {
-          return res.status(404).json({
-            success: false,
-            message: "Product not found"
-          });
-        }
-      
-        // ------------------Find Selected color variant--------------
+    if (!product) {
+      return res.status(404).json({
+        success: false,
+        message: "Product not found",
+      });
+    }
 
-        const variant = product.variants.id(variantId);
+    // ------------------Find Selected color variant--------------
 
-        if (!variant) {
-          return res.status(404).json({
-            success: false,
-            message: "Product color variant not found"
-          });
-        }
+    const variant = product.variants.id(variantId);
 
-        // ---------------Find selected image-------------------
+    if (!variant) {
+      return res.status(404).json({
+        success: false,
+        message: "Product color variant not found",
+      });
+    }
 
-        const imageIndex = variant.images.findIndex(
-          (image) => image.public_id === public_id
-        );
+    // ---------------Find selected image-------------------
 
-        if (imageIndex === -1) {
-          return res.status(404).json({
-            success: false,
-            message: "Image not found in this color variant",
-          });
-        }
+    const imageIndex = variant.images.findIndex(
+      (image) => image.public_id === public_id,
+    );
 
-        // Keep image information before removing it
+    if (imageIndex === -1) {
+      return res.status(404).json({
+        success: false,
+        message: "Image not found in this color variant",
+      });
+    }
 
-        const imageToDelete = variant.images[imageIndex];
+    // Keep image information before removing it
 
-        // Remove only the selected image 
-        variant.images.splice(imageIndex, 1);
+    const imageToDelete = variant.images[imageIndex];
 
-        // Save database first
-        await product.save();
+    // Remove only the selected image
+    variant.images.splice(imageIndex, 1);
 
-        // Delete image from Cloudinary after successful save
+    // Save database first
+    await product.save();
 
-        let cloudinaryDeleted = true;
+    // Delete image from Cloudinary after successful save
 
-        try {
-          const result = await cloudinary.uploader.destroy(
-            imageToDelete.public_id
-          );
-          
-          cloudinaryDeleted = result.result === "ok" || result.result === "not found";
+    let cloudinaryDeleted = true;
 
-          if ( !cloudinaryDeleted) {
-            console.error("Cloudinary image deletion was not confirm:", result);
-          }
-        } catch (cloudinaryError) {
-          cloudinaryDeleted = false;
-          console.error ("Cloudinary deletion error:", cloudinaryError);
-        }
-     
-        return res.status(200).json({
-          success: true,
-          message: cloudinaryDeleted
-           ? "Image deleted successfully" 
-           : "Image removed from product, but Cloudinary cleanup failed",
-           product,
-           })
+    try {
+      const result = await cloudinary.uploader.destroy(imageToDelete.public_id);
 
+      cloudinaryDeleted =
+        result.result === "ok" || result.result === "not found";
+
+      if (!cloudinaryDeleted) {
+        console.error("Cloudinary image deletion was not confirm:", result);
+      }
+    } catch (cloudinaryError) {
+      cloudinaryDeleted = false;
+      console.error("Cloudinary deletion error:", cloudinaryError);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: cloudinaryDeleted
+        ? "Image deleted successfully"
+        : "Image removed from product, but Cloudinary cleanup failed",
+      product,
+    });
   } catch (error) {
     console.error("Delete variant image error:", error);
 

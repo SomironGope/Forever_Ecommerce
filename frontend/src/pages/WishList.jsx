@@ -1,28 +1,23 @@
-
 import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 
 function WishList() {
-  const {
-    products,
-    wishListItems,
-    removeFromWishList,
-    currency,
-  } = useContext(ShopContext);
+  const { products, wishListItems, removeFromWishList, currency } =
+    useContext(ShopContext);
 
   const [loadingId, setLoadingId] = useState(null);
 
   const wishlistProducts = wishListItems
     .map((item) => {
       const product = products.find(
-        (product) => product._id.toString() === item.productId
+        (product) => product._id.toString() === item.productId,
       );
 
       if (!product) return null;
 
       const variant = product.variants?.find(
-        (variant) => variant._id.toString() === item.variantId
+        (variant) => variant._id.toString() === item.variantId,
       );
 
       return {
@@ -53,9 +48,7 @@ function WishList() {
 
       {wishlistProducts.length === 0 ? (
         <div className="text-center py-16">
-          <p className="text-gray-500 mb-5">
-            Your wishlist is empty.
-          </p>
+          <p className="text-gray-500 mb-5">Your wishlist is empty.</p>
 
           <Link
             to="/collection"
@@ -72,7 +65,7 @@ function WishList() {
             return (
               <div
                 key={product._id}
-                className="border rounded-md p-3 relative hover:shadow hover:shadow-gray-700 transition"
+                className="border border-gray-500 rounded-md p-3 relative hover:shadow hover:shadow-gray-700 transition"
               >
                 <Link to={`/product/${product._id}`}>
                   <img
@@ -85,9 +78,7 @@ function WishList() {
                     className="w-full aspect-3/4 object-cover rounded-md  transition-transform hover:scale-105"
                   />
 
-                  <h3 className="text-sm font-semibold mt-3">
-                    {product.name}
-                  </h3>
+                  <h3 className="text-sm font-semibold mt-3">{product.name}</h3>
                 </Link>
 
                 <p className="text-gray-800 font-medium mt-2">
@@ -99,9 +90,7 @@ function WishList() {
                   disabled={Boolean(loadingId)}
                   onClick={() => handleRemove(product._id)}
                   className={`mt-3 text-sm text-red-600 hover:text-red-800 ${
-                    loadingId
-                      ? "opacity-50 cursor-not-allowed"
-                      : ""
+                    loadingId ? "opacity-50 cursor-not-allowed" : ""
                   }`}
                 >
                   {isRemoving ? (
@@ -116,7 +105,7 @@ function WishList() {
 
                 <Link
                   to={`/product/${product._id}`}
-                  className="block text-center bg-black text-white py-2 mt-3 rounded-sm text-sm"
+                  className="block text-center bg-black hover:bg-pink-700 transition-all text-white py-2 mt-3 rounded-sm text-sm"
                 >
                   View Product
                 </Link>
