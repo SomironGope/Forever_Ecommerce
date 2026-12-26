@@ -7,8 +7,8 @@ import { FaSquareInstagram } from "react-icons/fa6";
 
 function Footer() {
   return (
-    <div className="px-4">
-      <div className="flex flex-col sm:grid sm:grid-cols-[3fr_1fr_1fr] gap-14 my-10 mt-40 text-gray-600 ">
+    <footer className="px-4">
+      <div className="bg-[#dee2e6] flex flex-col sm:grid sm:grid-cols-[3fr_1fr_1fr] gap-14 my-10 mt-40 text-gray-600 p-4 rounded-md ">
         <div>
           {/* -------------------Brand-------------------- */}
           <Link to="/">
@@ -33,6 +33,12 @@ function Footer() {
             <li>
               <Link to="/about">About us</Link>
             </li>
+            <li>
+              <Link to="/collection">Collection</Link>
+            </li>
+            <li>
+              <Link to="/contact">Contact</Link>
+            </li>
           </ul>
         </div>
 
@@ -43,9 +49,9 @@ function Footer() {
             <li>+996546-972-819</li>
             <li>somirongope466@gmail.com</li>
             <div className="flex items-start justify-start gap-2 mt-2">
-                <a href="https://www.facebook.com/share/1JsiE46bZz/?mibextid=wwXIfr"><FaFacebook className="w-5 h-5 hover:bg-blue-600 hover:rounded-full transition-all"/></a>
-                <a href="https://wa.me/message/WDWEWNIUDPXOG1"><FaWhatsapp className="w-5 h-5 hover:bg-blue-600 hover:rounded-full transition-all " /></a>
-                <a href="https://www.instagram.com/somiron.webdev?vrfl=MTY4ZGhkNDd5OGJ5cg%3D%3D&utm_source=qr"><FaSquareInstagram className="w-5 h-5 hover:bg-blue-600 hover:rounded-full transition-all " /></a>
+                <a href="https://www.facebook.com/share/1JsiE46bZz/?mibextid=wwXIfr"><FaFacebook className="w-6 h-6"/></a>
+                <a href="https://wa.me/message/WDWEWNIUDPXOG1"><FaWhatsapp className="w-6 h-6" /></a>
+                <a href="https://www.instagram.com/somiron.webdev?vrfl=MTY4ZGhkNDd5OGJ5cg%3D%3D&utm_source=qr"><FaSquareInstagram className="w-6 h-6  t" /></a>
             </div>
             
           </ul>
@@ -59,7 +65,7 @@ function Footer() {
           Copyright @ {new Date().getFullYear()} forever. All Right Reserved
         </p>
       </div>
-    </div>
+    </footer>
   );
 }
 
