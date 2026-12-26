@@ -22,7 +22,7 @@ function ProductItem({ _id, image, name, price, oldPrice }) {
   };
 
   return (
-    <div className="text-center">
+    <section className="h-auto p-2 text-center bg-gray-50 rounded-md shadow-gray-300 shadow-lg">
 
       {/* Product Image and Wishlist Button */}
       <div className="relative bg-gray-50 overflow-hidden rounded-md border p-3 hover:shadow hover:shadow-gray-700 transition">
@@ -70,7 +70,7 @@ function ProductItem({ _id, image, name, price, oldPrice }) {
 
       </Link>
 
-    </div>
+    </section>
   );
 }
 

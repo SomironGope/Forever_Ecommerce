@@ -322,54 +322,64 @@ export const ShopContextProvider = (props) => {
 
   // ----------Check wheter product is in wishlist-----------
 
-  useEffect(() => {
-    let cancelled = false;
+ 
+useEffect(() => {
+  let cancelled = false;
 
-    const restoreSession = async () => {
-      try {
-        const response = await api.post(
-          "/api/v1/user/refresh",
-          {},
-          { withCredentials: true },
-        );
+  const restoreSession = async () => {
+    // No previous access token means this is treated as a guest session.
+    const existingToken = localStorage.getItem("accessToken");
 
-        if (cancelled) return;
+    if (!existingToken) {
+      setToken("");
+      setAuthReady(true);
+      return;
+    }
 
-        if (response.data.success && response.data.accessToken) {
-          const newToken = response.data.accessToken;
+    try {
+      const response = await api.post(
+        "/api/v1/user/refresh",
+        {},
+        { withCredentials: true }
+      );
 
-          localStorage.setItem("accessToken", newToken);
-          setToken(newToken);
-        } else {
-          localStorage.removeItem("accessToken");
-          setToken("");
-        }
-      } catch (error) {
-        if (cancelled) return;
+      if (cancelled) return;
 
-        // Refresh failed: don't reuse the expired access token.
+      if (response.data.success && response.data.accessToken) {
+        const newToken = response.data.accessToken;
+
+        localStorage.setItem("accessToken", newToken);
+        setToken(newToken);
+      } else {
         localStorage.removeItem("accessToken");
         setToken("");
-
-        if (error.response?.status !== 401) {
-          console.error(
-            "Session restoration failed:",
-            error.response?.data || error.message,
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setAuthReady(true);
-        }
       }
-    };
+    } catch (error) {
+      if (cancelled) return;
 
-    restoreSession();
+      localStorage.removeItem("accessToken");
+      setToken("");
 
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+      if (error.response?.status !== 401) {
+        console.error(
+          "Session restoration failed:",
+          error.response?.data || error.message
+        );
+      }
+    } finally {
+      if (!cancelled) {
+        setAuthReady(true);
+      }
+    }
+  };
+
+  restoreSession();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
 
   // ----------Merge Guest Wishlist After Login--------------
 
